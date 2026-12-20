@@ -140,6 +140,7 @@ struct SpotLightGPU {
 struct PushConstantsData {
   int32_t enable_special_sampling{0};
   float time{0.0f};
+  int32_t enable_emissive{0};
 };
 
 constexpr uint32_t MAX_LIGHTS = 32;
@@ -227,6 +228,7 @@ struct ModelInstance {
   float shininess{64.0f};
   int materialIndex{0};
   bool specialSampling{false};
+  bool emissiveEnabled{false};
 };
 
 std::vector<ModelInstance> sceneModels;
@@ -842,6 +844,7 @@ bool initialize() {
   cube.position = glm::vec3(0.0f, 0.0f, 0.0f);
   cube.materialIndex = 0;
   cube.specialSampling = false;
+  cube.emissiveEnabled = true;
   cube.albedoTint = glm::vec3(1.0f);
   cube.specularTint = glm::vec3(1.0f, 1.0f, 1.0f);
   cube.shininess = 64.0f;
@@ -850,6 +853,7 @@ bool initialize() {
   ModelInstance floor{};
   floor.position = glm::vec3(0.0f, 0.0f, 0.0f);
   floor.materialIndex = static_cast<int>(std::min(size_t(1), loadedTextures.size() - 1));
+  floor.emissiveEnabled = false;
   floor.albedoTint = glm::vec3(1.0f);
   floor.specularTint = glm::vec3(0.0f);
   floor.shininess = 16.0f;
@@ -937,6 +941,7 @@ void update(double time) {
   if (ImGui::CollapsingHeader("Model 1: Interactive Cube", ImGuiTreeNodeFlags_DefaultOpen)) {
     drawTextureSelector("Texture / Material", &sceneModels[0].materialIndex);
     ImGui::Checkbox("Enable Non-Trivial Sampling (Wave)", &sceneModels[0].specialSampling);
+    ImGui::Checkbox("Enable Emissive (Cube)", &sceneModels[0].emissiveEnabled);
     ImGui::DragFloat3("Position", glm::value_ptr(sceneModels[0].position), 0.05f);
     ImGui::DragFloat3("Rotation", glm::value_ptr(sceneModels[0].rotation), 1.0f);
 
@@ -949,6 +954,7 @@ void update(double time) {
 
   if (ImGui::CollapsingHeader("Model 2: Floor", ImGuiTreeNodeFlags_DefaultOpen)) {
     drawTextureSelector("Floor Material", &sceneModels[1].materialIndex);
+    ImGui::Checkbox("Enable Emissive (Floor)", &sceneModels[1].emissiveEnabled);
     ImGui::ColorEdit3("Floor Tint", glm::value_ptr(sceneModels[1].albedoTint));
   }
 
@@ -1051,6 +1057,7 @@ void render(const graphics::internal::FrameData &fd) {
     PushConstantsData pushData{};
     pushData.enable_special_sampling = sceneModels[i].specialSampling ? 1 : 0;
     pushData.time = currentTime;
+    pushData.enable_emissive = sceneModels[i].emissiveEnabled ? 1 : 0;
     vkCmdPushConstants(fd.command_buffer, pipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0,
                        sizeof(PushConstantsData), &pushData);
 

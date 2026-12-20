@@ -53,6 +53,7 @@ layout (set = 1, binding = 3) uniform sampler2D texEmissive;
 layout(std140, push_constant) uniform PushConstants {
     int enable_special_sampling; // 1 = включено, 0 = обычное
     float time;
+    int enable_emissive;         // 1 = включено, 0 = выключено
 } push_consts;
 
 void main() {
@@ -148,8 +149,10 @@ void main() {
     }
 
     // 5. Emissive (самосвечение без участия Blinn-Phong)
-    vec3 emissive = texture(texEmissive, fragTexCoord).rgb;
-    totalColor += emissive;
+    if (push_consts.enable_emissive == 1) {
+        vec3 emissive = texture(texEmissive, fragTexCoord).rgb;
+        totalColor += emissive;
+    }
 
     outColor = vec4(totalColor, 1.0);
 }
