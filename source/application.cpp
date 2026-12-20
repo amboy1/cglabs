@@ -36,12 +36,12 @@ const std::vector<Vertex> vertices = {
 };
 
 const std::vector<uint16_t> indices = {
-    0, 1, 2, 2, 3, 0, // front
-    1, 5, 6, 6, 2, 1, // right
-    5, 4, 7, 7, 6, 5, // back
-    4, 0, 3, 3, 7, 4, // left
-    3, 2, 6, 6, 7, 3, // top
-    4, 5, 1, 1, 0, 4  // bottom
+    1, 0, 3, 3, 2, 1, // back (-Z)
+    5, 1, 2, 2, 6, 5, // right (+X)
+    4, 5, 6, 6, 7, 4, // front (+Z)
+    0, 4, 7, 7, 3, 0, // left (-X)
+    7, 6, 2, 2, 3, 7, // top (+Y)
+    0, 1, 5, 5, 4, 0  // bottom (-Y)
 };
 
 struct ViewProjection {
